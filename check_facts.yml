@@ -1,0 +1,33 @@
+---
+- name: Check SSH and sudo
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Check connection
+      ansible.builtin.ping:
+
+    - name: Check sudo
+      ansible.builtin.command: id -un
+      become: true
+      register: sudo_user
+      changed_when: false
+
+    - name: Show sudo user
+      ansible.builtin.debug:
+        var: sudo_user.stdout
+
+- name: Check os_family and distribution
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Gather selected facts
+      ansible.builtin.setup:
+        filter:
+          - ansible_os_family
+          - ansible_distribution
+          - ansible_distribution_version
+      register: setup_facts
+
+    - name: Show os_family and distribution
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: os_family={{ ansible_os_family }}, distribution={{ ansible_distribution }} {{ ansible_distribution_version }}"

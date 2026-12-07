@@ -1,0 +1,35 @@
+---
+- name: Install Git on Debian and RedHat families
+  hosts: all
+  gather_facts: true
+  vars:
+    show_details: false
+  tasks:
+    - name: Install Git with apt
+      ansible.builtin.apt:
+        name: git
+        state: present
+        update_cache: true
+      become: true
+      when: ansible_os_family == "Debian"
+
+    - name: Install Git with dnf
+      ansible.builtin.dnf:
+        name: git
+        state: present
+      become: true
+      when: ansible_os_family == "RedHat"
+
+    - name: Check git version
+      ansible.builtin.command: git --version
+      changed_when: false
+      register: git_version
+
+    - name: Show git version
+      ansible.builtin.debug:
+        var: git_version.stdout
+
+    - name: Show distribution details
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+      when: show_details | bool
